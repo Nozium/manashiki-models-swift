@@ -1,0 +1,134 @@
+import Foundation
+
+public enum LifecycleStatus: String, Codable, Sendable {
+    case draft, staging, production, deprecated, sunset
+}
+
+public enum PublishingMode: String, Codable, Sendable {
+    case firstParty = "first-party"
+    case orgPrivate = "org-private"
+    case communityPublic = "community-public"
+}
+
+public struct ModelCard: Codable, Sendable {
+    public let task: String
+    public let language: [String]?
+    public let domain: [String]?
+    public let license: String
+    public let licenseUrl: String?
+    public let provider: String
+    public let organizationId: String?
+
+    enum CodingKeys: String, CodingKey {
+        case task, language, domain, license
+        case licenseUrl = "license_url"
+        case provider
+        case organizationId
+    }
+}
+
+public struct ModelLineage: Codable, Sendable {
+    public let baseModelId: String?
+    public let fineTunedFrom: String?
+
+    enum CodingKeys: String, CodingKey {
+        case baseModelId = "base_model_id"
+        case fineTunedFrom = "fine_tuned_from"
+    }
+}
+
+public struct ModelFormat: Codable, Sendable {
+    public let type: String
+    public let files: [String]
+    public let archiveFormat: String
+
+    enum CodingKeys: String, CodingKey {
+        case type, files
+        case archiveFormat = "archive_format"
+    }
+}
+
+public struct ModelCompatibility: Codable, Sendable {
+    public let platforms: [String]
+    public let minOs: String?
+    public let deviceArch: [String]?
+    public let aneRequired: Bool?
+    public let minRamMb: Int?
+    public let minDiskMb: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case platforms
+        case minOs = "min_os"
+        case deviceArch = "device_arch"
+        case aneRequired = "ane_required"
+        case minRamMb = "min_ram_mb"
+        case minDiskMb = "min_disk_mb"
+    }
+}
+
+public struct ModelLifecycle: Codable, Sendable {
+    public let status: LifecycleStatus
+    public let `private`: Bool
+    public let releasedAt: String?
+    public let deprecatedAt: String?
+    public let sunsetAt: String?
+    public let replacementModelId: String?
+
+    enum CodingKeys: String, CodingKey {
+        case status, `private`
+        case releasedAt = "released_at"
+        case deprecatedAt = "deprecated_at"
+        case sunsetAt = "sunset_at"
+        case replacementModelId = "replacement_model_id"
+    }
+}
+
+public struct ModelPublishing: Codable, Sendable {
+    public let mode: PublishingMode
+    public let publisherOrgId: String?
+
+    enum CodingKeys: String, CodingKey {
+        case mode
+        case publisherOrgId = "publisher_org_id"
+    }
+}
+
+public struct ModelRecord: Codable, Sendable {
+    public let modelId: String
+    public let version: String
+    public let size: Int64
+    public let sha256: String
+    public let card: ModelCard
+    public let lineage: ModelLineage
+    public let format: ModelFormat
+    public let compatibility: ModelCompatibility
+    public let lifecycle: ModelLifecycle
+    public let publishing: ModelPublishing
+}
+
+public struct ModelEntry: Codable, Sendable {
+    public let modelId: String
+    public let version: String
+    public let size: Int64
+    public let sha256: String
+}
+
+public struct DownloadInfo: Codable, Sendable {
+    public let downloadUrl: String
+    public let sha256: String?
+    public let size: Int64
+    public let expiresIn: Int
+}
+
+public struct SessionToken: Codable, Sendable {
+    public let sessionToken: String
+    public let expiresIn: Int
+    public let expiresAt: String
+}
+
+public struct DownloadedModel: Sendable {
+    public let modelId: String
+    public let localURL: URL
+    public let sha256: String
+    public let size: Int64
+}
