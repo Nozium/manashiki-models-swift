@@ -53,6 +53,19 @@ public struct ManashikiClient: Sendable {
         return try JSONDecoder().decode(DownloadInfo.self, from: data)
     }
 
+    /// Creates a short-lived signed PUT URL for uploading a model artifact.
+    /// Requires a server (`sk_*`) key with `admin:models:write`.
+    public func createModelUpload(_ input: ModelUploadRequest) async throws -> ModelUploadInfo {
+        guard apiKey.tier == .server else {
+            throw APIError.forbiddenScope("admin:models:write (use sk_* key)")
+        }
+        var req = try buildRequest(path: "/api/uploads/model", method: "POST")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONEncoder().encode(input)
+        let (data, _) = try await execute(req)
+        return try JSONDecoder().decode(ModelUploadInfo.self, from: data)
+    }
+
     /// Mints a session token for a principal. Requires a server (`sk_*`) key.
     public func createSession(principalId: String, ttlSec: Int? = nil) async throws -> SessionToken {
         guard apiKey.tier == .server else {

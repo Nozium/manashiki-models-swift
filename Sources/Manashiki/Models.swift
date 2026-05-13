@@ -120,6 +120,25 @@ public struct DownloadInfo: Codable, Sendable {
     public let expiresIn: Int
 }
 
+public struct ModelUploadRequest: Encodable, Sendable {
+    public let modelId: String
+    public let fileName: String?
+    public let publishingMode: PublishingMode?
+
+    public init(modelId: String, fileName: String? = nil, publishingMode: PublishingMode? = nil) {
+        self.modelId = modelId
+        self.fileName = fileName
+        self.publishingMode = publishingMode
+    }
+}
+
+public struct ModelUploadInfo: Codable, Sendable {
+    public let uploadUrl: String
+    public let r2Key: String
+    public let expiresIn: Int
+    public let requiredMetadata: [String]
+}
+
 public struct SessionToken: Codable, Sendable {
     public let sessionToken: String
     public let expiresIn: Int

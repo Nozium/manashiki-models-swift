@@ -1,5 +1,9 @@
 import Foundation
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 
 /// Streams a file and computes its SHA-256 in 1 MiB chunks without loading
 /// the whole thing into memory. Returns the hex digest.
