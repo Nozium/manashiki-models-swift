@@ -93,6 +93,91 @@ public struct ModelPublishing: Codable, Sendable {
     }
 }
 
+public enum DeviceClass: String, Codable, Sendable {
+    case phone, tablet, laptop, desktop
+}
+
+public enum ThermalState: String, Codable, Sendable {
+    case nominal, fair, serious
+}
+
+public struct BenchmarkReproducible: Codable, Sendable {
+    public let command: String
+    public let seed: Int?
+    public let env: String?
+
+    public init(command: String, seed: Int? = nil, env: String? = nil) {
+        self.command = command
+        self.seed = seed
+        self.env = env
+    }
+}
+
+public struct BenchmarkResult: Codable, Sendable {
+    public let name: String
+    public let metric: String
+    public let value: Double
+    public let unit: String?
+    public let source: String
+    public let sourceUrl: String?
+    public let datasetId: String?
+    public let evaluatedAt: String
+    public let reproducible: BenchmarkReproducible?
+    public let notes: String?
+
+    enum CodingKeys: String, CodingKey {
+        case name, metric, value, unit, source
+        case sourceUrl = "source_url"
+        case datasetId = "dataset_id"
+        case evaluatedAt = "evaluated_at"
+        case reproducible, notes
+    }
+}
+
+public struct DevicePerformance: Codable, Sendable {
+    public let device: String
+    public let deviceClass: DeviceClass?
+    public let chip: String?
+    public let os: String
+    public let metric: String
+    public let value: Double
+    public let unit: String
+    public let batchSize: Int?
+    public let contextLength: Int?
+    public let measuredAt: String
+    public let thermalState: ThermalState?
+    public let notes: String?
+
+    enum CodingKeys: String, CodingKey {
+        case device
+        case deviceClass = "device_class"
+        case chip, os, metric, value, unit
+        case batchSize = "batch_size"
+        case contextLength = "context_length"
+        case measuredAt = "measured_at"
+        case thermalState = "thermal_state"
+        case notes
+    }
+}
+
+public struct ModelMetrics: Codable, Sendable {
+    public let evalDatasetId: String?
+    public let wer: Double?
+    public let cer: Double?
+    public let rtfx: Double?
+    public let evaluatedAt: String?
+    public let benchmarks: [BenchmarkResult]?
+    public let devicePerformance: [DevicePerformance]?
+
+    enum CodingKeys: String, CodingKey {
+        case evalDatasetId = "eval_dataset_id"
+        case wer, cer, rtfx
+        case evaluatedAt = "evaluated_at"
+        case benchmarks
+        case devicePerformance = "device_performance"
+    }
+}
+
 public struct ModelRecord: Codable, Sendable {
     public let modelId: String
     public let version: String
@@ -104,6 +189,7 @@ public struct ModelRecord: Codable, Sendable {
     public let compatibility: ModelCompatibility
     public let lifecycle: ModelLifecycle
     public let publishing: ModelPublishing
+    public let metrics: ModelMetrics?
 }
 
 public struct ModelEntry: Codable, Sendable {
