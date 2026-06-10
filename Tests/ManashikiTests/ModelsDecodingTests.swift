@@ -54,4 +54,32 @@ final class ModelsDecodingTests: XCTestCase {
         XCTAssertEqual(rec.publishing.mode, .communityPublic)
         XCTAssertEqual(rec.publishing.publisherOrgId, "org_1")
     }
+
+    func testDecodesStringAndObjectModelFiles() throws {
+        let json = """
+        {
+          "type": "coreml-bundle",
+          "files": [
+            "legacy/path.bin",
+            { "path": "model.mlmodelc/weights.bin", "size": 7, "sha256": "sha-weights", "content_type": "application/octet-stream" }
+          ],
+          "archive_format": "none"
+        }
+        """.data(using: .utf8)!
+        let format = try JSONDecoder().decode(ModelFormat.self, from: json)
+        XCTAssertEqual(format.files.count, 2)
+        if case .path(let path) = format.files[0] {
+            XCTAssertEqual(path, "legacy/path.bin")
+        } else {
+            XCTFail("expected legacy string file entry")
+        }
+        if case .file(let file) = format.files[1] {
+            XCTAssertEqual(file.path, "model.mlmodelc/weights.bin")
+            XCTAssertEqual(file.size, 7)
+            XCTAssertEqual(file.sha256, "sha-weights")
+            XCTAssertEqual(file.contentType, "application/octet-stream")
+        } else {
+            XCTFail("expected object file entry")
+        }
+    }
 }

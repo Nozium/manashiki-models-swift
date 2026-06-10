@@ -53,6 +53,15 @@ public struct ManashikiClient: Sendable {
         return try JSONDecoder().decode(DownloadInfo.self, from: data)
     }
 
+    public func resolveDownloadFiles(_ modelId: String, session: String? = nil) async throws -> DownloadFilesInfo {
+        var req = try buildRequest(path: "/api/download/\(modelId)/files", method: "GET")
+        if let session {
+            req.setValue("Bearer \(session)", forHTTPHeaderField: "Authorization")
+        }
+        let (data, _) = try await execute(req)
+        return try JSONDecoder().decode(DownloadFilesInfo.self, from: data)
+    }
+
     /// Creates a short-lived signed PUT URL for uploading a model artifact.
     /// Requires a server (`sk_*`) key with `admin:models:write`.
     public func createModelUpload(_ input: ModelUploadRequest) async throws -> ModelUploadInfo {

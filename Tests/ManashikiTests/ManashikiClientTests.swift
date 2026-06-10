@@ -33,6 +33,36 @@ final class ManashikiClientTests: XCTestCase {
         XCTAssertEqual(mock.lastRequest?.value(forHTTPHeaderField: "Authorization"), "Bearer tok-1")
     }
 
+    func testResolveDownloadFilesPropagatesSession() async throws {
+        let json = """
+        {
+          "modelId": "bundle-1",
+          "archiveFormat": "none",
+          "files": [
+            {
+              "path": "model.mlmodelc/weights.bin",
+              "downloadUrl": "https://r2/weights",
+              "sha256": "sha-weights",
+              "size": 7,
+              "expiresIn": 300
+            }
+          ],
+          "totalSize": 7,
+          "expiresIn": 300
+        }
+        """
+        let mock = MockTransport(jsonResponse: json)
+        let client = try ManashikiClient(
+            apiKey: "pk_test_demo_abcdef0123456789abcdef0123",
+            transport: mock
+        )
+        let info = try await client.resolveDownloadFiles("bundle-1", session: "tok-1")
+        XCTAssertEqual(info.files.count, 1)
+        XCTAssertEqual(info.files[0].path, "model.mlmodelc/weights.bin")
+        XCTAssertEqual(mock.lastRequest?.url?.path, "/api/download/bundle-1/files")
+        XCTAssertEqual(mock.lastRequest?.value(forHTTPHeaderField: "Authorization"), "Bearer tok-1")
+    }
+
     func testServerKeyRequiredForSession() async throws {
         let mock = MockTransport(jsonResponse: "{}")
         let client = try ManashikiClient(

@@ -37,9 +37,45 @@ public struct ModelLineage: Codable, Sendable {
     }
 }
 
+public struct ModelFile: Codable, Sendable {
+    public let path: String
+    public let size: Int64?
+    public let sha256: String?
+    public let contentType: String?
+
+    enum CodingKeys: String, CodingKey {
+        case path, size, sha256
+        case contentType = "content_type"
+    }
+}
+
+public enum ModelFileEntry: Codable, Sendable {
+    case path(String)
+    case file(ModelFile)
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let path = try? container.decode(String.self) {
+            self = .path(path)
+            return
+        }
+        self = .file(try container.decode(ModelFile.self))
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .path(let path):
+            try container.encode(path)
+        case .file(let file):
+            try container.encode(file)
+        }
+    }
+}
+
 public struct ModelFormat: Codable, Sendable {
     public let type: String
-    public let files: [String]
+    public let files: [ModelFileEntry]
     public let archiveFormat: String
 
     enum CodingKeys: String, CodingKey {
@@ -203,6 +239,22 @@ public struct DownloadInfo: Codable, Sendable {
     public let downloadUrl: String
     public let sha256: String?
     public let size: Int64
+    public let expiresIn: Int
+}
+
+public struct DownloadFileInfo: Codable, Sendable {
+    public let path: String
+    public let downloadUrl: String
+    public let sha256: String?
+    public let size: Int64
+    public let expiresIn: Int
+}
+
+public struct DownloadFilesInfo: Codable, Sendable {
+    public let modelId: String
+    public let archiveFormat: String
+    public let files: [DownloadFileInfo]
+    public let totalSize: Int64
     public let expiresIn: Int
 }
 
